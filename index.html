@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KDHC 공공데이터 AI 도우미</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "data-fuel": "#22C55E",
+                        "data-heat": "#FF5F5F",
+                        "on-surface-variant": "#424751",
+                        "primary-fixed-dim": "#acc7ff",
+                        "error": "#ba1a1a",
+                        "kdhc-blue": "#004797",
+                        "surface-bright": "#f8f9ff",
+                        "status-error": "#EF4444",
+                        "data-power": "#FFB800",
+                        "on-primary": "#ffffff",
+                        "tertiary-container": "#444a50",
+                        "surface-container-high": "#dfe9fa",
+                        "on-primary-container": "#96b9ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-secondary-fixed": "#001e2c",
+                        "on-secondary-container": "#004f6b",
+                        "secondary-fixed": "#c2e8ff",
+                        "surface": "#f8f9ff",
+                        "surface-container": "#e5eeff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#b4b9c1",
+                        "tertiary-fixed-dim": "#c2c7cf",
+                        "primary": "#00316c",
+                        "on-primary-fixed-variant": "#004492",
+                        "surface-tint": "#285dad",
+                        "secondary-container": "#43c5fd",
+                        "on-background": "#121c28",
+                        "on-tertiary-fixed": "#161c22",
+                        "on-error": "#ffffff",
+                        "status-success": "#10B981",
+                        "outline-variant": "#c3c6d3",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#acc7ff",
+                        "background": "#f8f9ff",
+                        "on-secondary-fixed-variant": "#004d68",
+                        "on-error-container": "#93000a",
+                        "outline": "#737783",
+                        "surface-container-low": "#eef4ff",
+                        "inverse-surface": "#27313e",
+                        "error-container": "#ffdad6",
+                        "secondary": "#006688",
+                        "tertiary": "#2e3339",
+                        "surface-bg": "#F9FAFB",
+                        "surface-dim": "#d1dbec",
+                        "surface-variant": "#d9e3f4",
+                        "primary-container": "#004797",
+                        "surface-container-highest": "#d9e3f4",
+                        "tertiary-fixed": "#dee3eb",
+                        "on-surface": "#121c28",
+                        "on-primary-fixed": "#001a40",
+                        "on-tertiary-fixed-variant": "#42474e",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#77d1ff",
+                        "primary-fixed": "#d7e2ff"
+                    },
+                    "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                    "spacing": {
+                        "container-max": "1200px", "stack-md": "1rem", "margin-desktop": "2.5rem",
+                        "chat-width": "800px", "gutter": "1.5rem", "stack-xl": "2rem",
+                        "margin-mobile": "1rem", "stack-xs": "0.5rem"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Hanken Grotesk", "sans-serif"], "headline-md": ["Hanken Grotesk", "sans-serif"],
+                        "display-lg": ["Hanken Grotesk", "sans-serif"], "label-sm": ["Hanken Grotesk", "sans-serif"],
+                        "body-md": ["Hanken Grotesk", "sans-serif"], "headline-lg-mobile": ["Hanken Grotesk", "sans-serif"],
+                        "body-sm": ["Hanken Grotesk", "sans-serif"], "label-md": ["Hanken Grotesk", "sans-serif"],
+                        "body-lg": ["Hanken Grotesk", "sans-serif"], "headline-lg": ["Hanken Grotesk", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "14px", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .material-symbols-outlined.filled { font-variation-settings: 'FILL' 1; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.4); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.6); }
+
+        /* ── Markdown(AI) 본문 스타일 ── */
+        .ai-content > *:first-child { margin-top: 0; }
+        .ai-content > *:last-child { margin-bottom: 0; }
+        .ai-content p { margin: 0 0 0.75rem; }
+        .ai-content strong { color: #00316c; font-weight: 700; }
+        .ai-content ul, .ai-content ol { margin: 0 0 0.75rem 1.1rem; list-style: revert; }
+        .ai-content li { margin-bottom: 0.25rem; }
+        .ai-content h1,.ai-content h2,.ai-content h3,.ai-content h4 {
+            font-family: 'Hanken Grotesk', sans-serif; color: #00316c; font-weight: 700;
+            margin: 0.5rem 0 0.6rem;
+        }
+        /* 마크다운 표 → DESIGN.md 데이터 테이블 규칙 (zebra / 헤더 틴트 / 라운드) */
+        .ai-content table {
+            width: 100%; border-collapse: separate; border-spacing: 0;
+            margin: 0.5rem 0 1rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.5); border-radius: 1.25rem; overflow: hidden;
+            background: rgba(255,255,255,0.2);
+            box-shadow: inset 2px 2px 5px rgba(255,255,255,0.6), 2px 2px 8px rgba(0,0,0,0.05);
+        }
+        .ai-content thead { background: rgba(0,71,151,0.12); }
+        .ai-content th {
+            text-align: left; padding: 0.75rem 1rem; font-weight: 700; color: #00316c;
+            border-bottom: 1px solid rgba(255,255,255,0.5); white-space: nowrap;
+        }
+        .ai-content td {
+            padding: 0.7rem 1rem; color: #424751; border-bottom: 1px solid rgba(255,255,255,0.4);
+            font-variant-numeric: tabular-nums;
+        }
+        .ai-content tbody tr:nth-child(even) { background: rgba(255,255,255,0.25); }
+        .ai-content tbody tr:hover { background: rgba(255,255,255,0.4); }
+        .ai-content tbody tr:last-child td { border-bottom: none; }
+        .ai-content td:not(:first-child) { text-align: right; }
+
+        .typing-dot { animation: blink 1.4s infinite both; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%,80%,100% { opacity: 0.2; } 40% { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-cover bg-fixed bg-center text-on-surface font-body-md h-screen flex flex-col overflow-hidden" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCipNqK01Ci-A6fmHhUU4CzTxzylHm0B9GED7heebt3bzliyBVc9mqdWjsmZZmPGC-e0Gr7fIRKRWRjGPKUKT4pfNEivHz8ejl1Hb9TEy92rLebUKrs9Sz1FUg3wXBsAgrH93jdMyno5qQfXz-N3361oT16euWBi0GYg_ZemLG76H08jKpOMiGJLREiVQ-t2-o8yp5sXVvrTeDNfvWLm0FQt_S38Gnu2GS2oBiz1mDXOppEFsdQwOhDiNzlTMwLX4CTTpm1O9E4KUE'); background-size: cover; background-attachment: fixed; background-position: center;">
+<!-- TopAppBar -->
+<header class="bg-white/20 backdrop-blur-2xl border-b border-white/40 shadow-[0_4px_30px_rgba(0,0,0,0.05),inset_0_-1px_0_rgba(255,255,255,0.5)] flex justify-between items-center px-margin-desktop w-full h-16 shrink-0 z-20 absolute top-0 rounded-b-[2rem]">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-md bg-kdhc-blue/90 flex items-center justify-center text-white shadow-md">
+<span class="material-symbols-outlined text-[20px]">candlestick_chart</span>
+</div>
+<h1 class="font-headline-md text-headline-md font-bold text-kdhc-blue">주식 시세 AI 도우미</h1>
+</div>
+<div class="flex items-center gap-4">
+<button id="reset-btn" class="p-2 rounded-full hover:bg-white/50 transition-colors text-kdhc-blue" title="대화 초기화">
+<span class="material-symbols-outlined">delete_history</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-white/60 border border-white/40 backdrop-blur-md overflow-hidden shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.8),inset_2px_2px_4px_rgba(255,255,255,0.5)]">
+<span class="material-symbols-outlined filled text-primary w-full h-full flex items-center justify-center text-xl">person</span>
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-16 overflow-hidden">
+<!-- SideNavBar (Web) -->
+<aside class="hidden md:flex flex-col bg-white/20 backdrop-blur-2xl w-64 h-full shrink-0 border-r border-white/40 p-stack-md z-10 transition-all duration-200 ease-in-out shadow-[4px_0_24px_rgba(0,0,0,0.05),inset_-1px_0_0_rgba(255,255,255,0.5)] rounded-br-[3rem]">
+<div class="mb-6">
+<button id="newchat-btn" class="w-full bg-white/30 backdrop-blur-xl border border-white/50 text-kdhc-blue py-2 px-4 rounded-full font-label-md text-label-md shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.8),inset_2px_2px_4px_rgba(255,255,255,0.5)] hover:shadow-[inset_4px_4px_10px_rgba(0,0,0,0.05),inset_-4px_-4px_10px_rgba(255,255,255,0.8)] transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">add</span> New Chat
+</button>
+</div>
+<div class="flex-1 overflow-y-auto pr-2">
+<h3 class="font-label-sm text-label-sm text-on-surface-variant/80 uppercase tracking-wider mb-3 px-2 font-semibold">예시 질문</h3>
+<nav class="flex flex-col gap-2" id="example-list">
+<button class="example-q text-left flex items-center gap-3 px-3 py-2.5 rounded-[1.5rem] text-on-surface-variant hover:bg-white/40 hover:shadow-sm border border-transparent hover:border-white/40 transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined">trending_up</span> 삼성전자 최근 종가 알려줘
+</button>
+<button class="example-q text-left flex items-center gap-3 px-3 py-2.5 rounded-[1.5rem] text-on-surface-variant hover:bg-white/40 hover:shadow-sm border border-transparent hover:border-white/40 transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined">show_chart</span> 삼성전자 최근 2주 종가 추이 보여줘
+</button>
+<button class="example-q text-left flex items-center gap-3 px-3 py-2.5 rounded-[1.5rem] text-on-surface-variant hover:bg-white/40 hover:shadow-sm border border-transparent hover:border-white/40 transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined">paid</span> 카카오 시가총액과 거래량은?
+</button>
+</nav>
+</div>
+<div class="mt-auto pt-4 border-t border-white/40">
+<div class="px-3 py-2 text-on-surface-variant/70 font-label-sm text-label-sm">
+데이터 출처: 금융위원회 주식시세정보 (data.go.kr)
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col relative bg-transparent overflow-hidden items-center">
+<!-- Chat Scrollable Area -->
+<div class="flex-1 w-full max-w-chat-width mx-auto overflow-y-auto p-4 md:p-gutter scroll-smooth flex flex-col gap-stack-md" id="chat-container">
+<!-- Welcome Message (AI) -->
+<div class="flex w-full justify-start mt-4">
+<div class="flex gap-3 max-w-[85%]">
+<div class="shrink-0 h-8 w-8 rounded-full bg-white/70 backdrop-blur-md border border-white/50 text-primary flex items-center justify-center shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.8),inset_2px_2px_4px_rgba(255,255,255,0.5)]">
+<span class="material-symbols-outlined text-sm">smart_toy</span>
+</div>
+<div class="bg-white/30 backdrop-blur-2xl border border-white/50 rounded-[2.5rem] rounded-tl-[1rem] p-6 text-on-surface font-body-md shadow-[8px_8px_24px_rgba(0,0,0,0.05),-8px_-8px_24px_rgba(255,255,255,0.6),inset_0_0_20px_rgba(255,255,255,0.3)]">
+<p>안녕하세요! 금융위원회 주식 시세 AI 도우미입니다. KRX 상장 종목의 일별 종가·등락률·거래량·시가총액을 조회해 드립니다. (예: "삼성전자 최근 종가", "카카오 최근 2주 추이") 궁금한 종목을 질문해 보세요.</p>
+</div>
+</div>
+</div>
+<!-- spacer for bottom input -->
+<div class="h-32"></div>
+</div>
+<!-- Chat Input Area -->
+<div class="absolute bottom-6 w-full max-w-chat-width mx-auto px-4 md:px-gutter z-10 flex flex-col items-center">
+<div class="w-full relative bg-white/30 backdrop-blur-3xl rounded-[3rem] shadow-[10px_10px_30px_rgba(0,0,0,0.05),-10px_-10px_30px_rgba(255,255,255,0.8),inset_2px_2px_10px_rgba(255,255,255,0.5)] border border-white/60 flex items-end p-3 focus-within:ring-2 focus-within:ring-kdhc-blue/40 focus-within:border-white/80 transition-all">
+<textarea class="w-full max-h-32 min-h-[52px] bg-transparent border-none focus:ring-0 resize-none font-body-md py-3 px-3 text-on-surface placeholder-on-surface-variant/70 font-medium" id="chat-input" placeholder="종목 시세를 질문해보세요 (예: 삼성전자 최근 종가, 카카오 2주 추이)..." rows="1"></textarea>
+<button id="send-btn" class="p-2 bg-gradient-to-br from-kdhc-blue/80 to-primary/80 backdrop-blur-xl text-white rounded-full shadow-[4px_4px_10px_rgba(0,0,0,0.2),-2px_-2px_8px_rgba(255,255,255,0.3),inset_2px_2px_4px_rgba(255,255,255,0.4)] hover:shadow-[inset_4px_4px_10px_rgba(0,0,0,0.2),inset_-2px_-2px_8px_rgba(255,255,255,0.2)] transition-all shrink-0 flex items-center justify-center h-[52px] w-[52px] ml-2 border border-white/30 disabled:opacity-50">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+<div class="text-center mt-4 bg-white/20 backdrop-blur-md px-5 py-2 rounded-full border border-white/40 shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.8),inset_2px_2px_4px_rgba(255,255,255,0.5)]">
+<p class="font-label-sm text-label-sm text-on-surface-variant/80 font-medium">AI는 실수가 있을 수 있으므로, 중요한 데이터는 원본을 확인하세요.</p>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const chatContainer = $('#chat-container');
+const input = $('#chat-input');
+const sendBtn = $('#send-btn');
+const spacer = chatContainer.lastElementChild; // 하단 여백 div
+
+// 도메인별 차트 색상 (DESIGN.md named colors)
+const TOOL_COLORS = {
+  get_stock_price: '#004797', _default: '#004797'
+};
+
+marked.setOptions({ breaks: true, gfm: true });
+
+input.addEventListener('input', function () {
+  this.style.height = 'auto';
+  this.style.height = (this.scrollHeight) + 'px';
+});
+
+function scrollDown() { chatContainer.scrollTop = chatContainer.scrollHeight; }
+
+function escapeHtml(t) {
+  const d = document.createElement('div'); d.textContent = t; return d.innerHTML;
+}
+
+function addUserBubble(text) {
+  const wrap = document.createElement('div');
+  wrap.className = 'flex w-full justify-end mt-2';
+  wrap.innerHTML = `
+    <div class="flex gap-3 max-w-[85%]">
+      <div class="bg-kdhc-blue/40 backdrop-blur-2xl border border-white/40 text-on-primary rounded-[2.5rem] rounded-tr-[1rem] p-6 font-body-md shadow-[8px_8px_24px_rgba(0,0,0,0.1),-8px_-8px_24px_rgba(255,255,255,0.2),inset_0_0_20px_rgba(255,255,255,0.2)]">
+        <p>${escapeHtml(text)}</p>
+      </div>
+    </div>`;
+  chatContainer.insertBefore(wrap, spacer);
+  scrollDown();
+}
+
+// AI 버블 골격 생성 (content/extra 영역 반환)
+function addAiBubble() {
+  const wrap = document.createElement('div');
+  wrap.className = 'flex w-full justify-start mt-2';
+  wrap.innerHTML = `
+    <div class="flex gap-3 max-w-[100%] md:max-w-[95%]">
+      <div class="shrink-0 h-8 w-8 rounded-full bg-white/70 backdrop-blur-md border border-white/50 text-primary flex items-center justify-center shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.8),inset_2px_2px_4px_rgba(255,255,255,0.5)]">
+        <span class="material-symbols-outlined text-sm">smart_toy</span>
+      </div>
+      <div class="bg-white/20 backdrop-blur-3xl border border-white/50 rounded-[3rem] rounded-tl-[1rem] p-6 md:p-8 text-on-surface font-body-md shadow-[10px_10px_30px_rgba(0,0,0,0.05),-10px_-10px_30px_rgba(255,255,255,0.7),inset_0_0_30px_rgba(255,255,255,0.4)] w-full min-w-0">
+        <div class="ai-chip mb-4"></div>
+        <div class="ai-content"></div>
+        <div class="ai-extra"></div>
+      </div>
+    </div>`;
+  chatContainer.insertBefore(wrap, spacer);
+  scrollDown();
+  return {
+    chip: wrap.querySelector('.ai-chip'),
+    content: wrap.querySelector('.ai-content'),
+    extra: wrap.querySelector('.ai-extra'),
+  };
+}
+
+function loadingChip(label) {
+  return `<div class="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md border border-white/50 text-kdhc-blue font-label-sm text-label-sm px-4 py-2 rounded-full shadow-[inset_2px_2px_5px_rgba(255,255,255,0.6),2px_2px_5px_rgba(0,0,0,0.05)]">
+      <span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span>${label}
+      <span class="flex gap-0.5 ml-1"><span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span></span>
+    </div>`;
+}
+
+function toolChip(name) {
+  return `<span class="inline-flex items-center gap-1 bg-white/40 backdrop-blur-md border border-white/50 text-kdhc-blue font-label-sm text-label-sm px-4 py-2 rounded-full shadow-[inset_2px_2px_5px_rgba(255,255,255,0.6),2px_2px_5px_rgba(0,0,0,0.05)]">
+      <span class="material-symbols-outlined text-[14px]">database</span>Tool: ${escapeHtml(name)}</span>`;
+}
+
+// 숫자 파싱(쉼표 제거)
+function toNum(s) {
+  if (s == null) return NaN;
+  const c = String(s).replace(/,/g, '').replace(/[^\d.\-]/g, '');
+  if (c === '' || c === '-' || c === '.') return NaN;
+  return Number(c);
+}
+
+// AI 본문 내 표를 스캔해 조건 충족 시 차트 자동 생성
+function autoCharts(contentEl, extraEl, toolName) {
+  const tables = contentEl.querySelectorAll('table');
+  tables.forEach((table, idx) => {
+    const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    const rows = [...table.querySelectorAll('tbody tr')].map(tr =>
+      [...tr.querySelectorAll('td')].map(td => td.textContent.trim()));
+    if (rows.length < 3 || headers.length < 2) return; // 임계값: 3행 이상
+
+    // 숫자 컬럼 판별
+    const numericCols = headers.map((_, c) =>
+      rows.filter(r => !isNaN(toNum(r[c]))).length >= Math.ceil(rows.length * 0.6));
+    if (!numericCols.some(Boolean)) return;
+
+    // 라벨 컬럼: 첫 비숫자 컬럼 (없으면 0번)
+    let labelCol = numericCols.findIndex(n => !n);
+    if (labelCol < 0) labelCol = 0;
+    // 값 컬럼: 종가/주가/가격 최우선, 다음 합계/량 류, 없으면 마지막 숫자 컬럼
+    const prefer = headers.findIndex((h, c) => numericCols[c] && /종가|주가|시세|가격|합계|총|판매|사용|생산|배출|량/.test(h));
+    let valCol = prefer >= 0 ? prefer : numericCols.lastIndexOf(true);
+    if (valCol === labelCol) valCol = numericCols.findIndex((n, c) => n && c !== labelCol);
+    if (valCol < 0) return;
+
+    const labels = rows.map(r => r[labelCol]);
+    const data = rows.map(r => toNum(r[valCol]));
+    // 라벨이 날짜(연월/연월일) 형태면 line, 아니면 bar
+    const isTime = labels.every(l =>
+      /^\d{4}[-.\/]?\d{1,2}$/.test(l) || /^\d{6}$/.test(l) ||
+      /^\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}$/.test(l) || /^\d{8}$/.test(l));
+    const color = TOOL_COLORS[toolName] || TOOL_COLORS._default;
+
+    const card = document.createElement('div');
+    card.className = 'bg-white/30 backdrop-blur-xl rounded-[2rem] border border-white/50 p-5 mt-4 shadow-[6px_6px_20px_rgba(0,0,0,0.05),-6px_-6px_20px_rgba(255,255,255,0.6),inset_0_0_10px_rgba(255,255,255,0.3)]';
+    card.innerHTML = `
+      <h4 class="font-headline-sm text-headline-sm mb-3 flex items-center gap-2 text-primary font-bold">
+        <span class="material-symbols-outlined">${isTime ? 'show_chart' : 'bar_chart'}</span>${escapeHtml(headers[valCol])} 시각화
+      </h4>
+      <div class="w-full h-64 relative bg-white/20 rounded-[1.25rem] border border-white/50 p-3"><canvas></canvas></div>`;
+    extraEl.appendChild(card);
+
+    const ctx = card.querySelector('canvas').getContext('2d');
+    const rgba = (hex, a) => {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+    };
+    new Chart(ctx, {
+      type: isTime ? 'line' : 'bar',
+      data: { labels, datasets: [{
+        label: headers[valCol], data,
+        backgroundColor: isTime ? rgba(color, 0.15) : rgba(color, 0.85),
+        borderColor: color, borderWidth: isTime ? 2 : 1, borderRadius: isTime ? 0 : 12,
+        barPercentage: 0.55, fill: isTime, tension: 0.35,
+        pointBackgroundColor: color, pointRadius: isTime ? 3 : 0,
+      }]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false },
+          tooltip: { backgroundColor: 'rgba(255,255,255,0.9)', titleColor: '#121c28', bodyColor: '#121c28',
+            padding: 12, cornerRadius: 12, borderColor: 'rgba(255,255,255,0.6)', borderWidth: 1,
+            titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' }, bodyFont: { family: 'Plus Jakarta Sans' } } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#E5E7EB' },
+               ticks: { color: '#424751', font: { family: 'Plus Jakarta Sans', size: 12 } } },
+          x: { grid: { display: false },
+               ticks: { color: '#424751', font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' } } }
+        }
+      }
+    });
+  });
+  scrollDown();
+}
+
+let busy = false;
+let history = [];  // 클라이언트 측 대화 이력 (서버리스 무상태 → 매 요청에 전달)
+async function send(text) {
+  text = (text || input.value).trim();
+  if (!text || busy) return;
+  busy = true; sendBtn.disabled = true;
+  input.value = ''; input.style.height = 'auto';
+
+  addUserBubble(text);
+  const ai = addAiBubble();
+  ai.chip.innerHTML = loadingChip('데이터 조회 중');
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history }),
+    });
+    const data = await res.json();
+    const reply = data.reply || '(빈 응답)';
+    const tools = data.tool_calls || [];
+    history.push({ role: 'user', content: text });
+    history.push({ role: 'assistant', content: reply });
+
+    // 툴 칩
+    if (tools.length) {
+      const uniq = [...new Set(tools)];
+      ai.chip.innerHTML = uniq.map(toolChip).join(' ');
+    } else {
+      ai.chip.innerHTML = '';
+    }
+    // 마크다운 렌더 + 자동 차트
+    ai.content.innerHTML = marked.parse(reply);
+    autoCharts(ai.content, ai.extra, tools[0]);
+  } catch (e) {
+    ai.chip.innerHTML = '';
+    ai.content.innerHTML = `<p class="text-error">요청 처리 중 오류가 발생했습니다: ${escapeHtml(String(e))}</p>`;
+  } finally {
+    busy = false; sendBtn.disabled = false; scrollDown(); input.focus();
+  }
+}
+
+sendBtn.addEventListener('click', () => send());
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+document.querySelectorAll('.example-q').forEach(b =>
+  b.addEventListener('click', () => send(b.textContent.trim())));
+
+// 대화 초기화 (클라이언트 이력 + 화면)
+function resetChat() {
+  history = [];
+  [...chatContainer.querySelectorAll('.flex.w-full')].forEach((el, i) => { if (i > 0) el.remove(); });
+}
+$('#reset-btn').addEventListener('click', resetChat);
+$('#newchat-btn').addEventListener('click', resetChat);
+
+input.focus();
+</script>
+</body></html>
